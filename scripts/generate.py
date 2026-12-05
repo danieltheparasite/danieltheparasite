@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds assets/profile.svg. With GITHUB_TOKEN set it pulls live data first.
-Needs Pillow for the live ASCII portrait."""
-import datetime as dt, io, json, math, os, random, re, sys, urllib.request
+Standard library only."""
+import base64, datetime as dt, json, math, os, random, re, sys, urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -19,14 +19,6 @@ QUERY = """query($login:String!){user(login:$login){
   totalCount nodes{name description createdAt pushedAt stargazerCount primaryLanguage{name}
    languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}
    defaultBranchRef{target{... on Commit{messageHeadline committedDate}}}}}}}"""
-
-RAMP = " .,:-=+*#%@"
-
-def ascii_art(img, cols=56, rows=30):
-    """Pillow image -> list of ASCII rows (brighter pixel = denser glyph)."""
-    from PIL import ImageOps
-    g = ImageOps.autocontrast(img.convert("L"), cutoff=2).resize((cols, rows)).point(lambda v: int(255 * (v / 255) ** 0.7))
-    return ["".join(RAMP[g.getpixel((x, y)) * (len(RAMP) - 1) // 255] for x in range(cols)) for y in range(rows)]
 
 def fetch(token):
     req = urllib.request.Request("https://api.github.com/graphql",
@@ -65,9 +57,8 @@ def fetch(token):
         c = (r["defaultBranchRef"] or {}).get("target")
         if c:
             log.append([c["committedDate"][:10], r["name"], c["messageHeadline"]])
-    from PIL import Image
     with urllib.request.urlopen(u["avatarUrl"], timeout=30) as a:
-        art = ascii_art(Image.open(io.BytesIO(a.read())))
+        avatar = f"data:{a.headers.get_content_type()};base64," + base64.b64encode(a.read()).decode()
     fresh = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)).strftime("%Y-%m-%d")
     return {"seed": False, "synced": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "login": u["login"], "name": u["name"] or u["login"], "bio": u["bio"] or "",
@@ -80,7 +71,7 @@ def fetch(token):
                    "stars": r["stargazerCount"], "new": r["createdAt"][:10] >= fresh} for r in nodes],
         "log": sorted(log, reverse=True)[:5],
         "weeks": [[levels[d["contributionLevel"]] for d in w["contributionDays"]] for w in cal["weeks"]][-53:],
-        "ascii": art}
+        "avatar": avatar}
 
 # ---------------------------------------------------------------- drawing
 W, T = 900, 45.0          # width, seconds per build loop
@@ -250,12 +241,13 @@ def build(D):
 
     s += [frame(*P[k][:6], *P[k][7:], AGENTS[P[k][6]][1]) for k in P]
 
-    # ASCII camera feed
+    # camera feed: the real avatar, pushed into red
     t = ready("cam")
-    for i, row in enumerate(D["ascii"]):
-        s.append(mono(50, 214 + i * 8, row, HOT, t + i * .045, size=8, extra='font-weight="700"'))
-    s.append(f'<g class="{show(t + 1.6)}"><rect class="sweep" x="50" y="208" width="269" height="2" fill="{INK}"/>'
-             f'<g class="blink"><path d="M124 268V254H138M250 254H264V268M264 408V422H250M138 422H124V408" fill="none" stroke="{INK}" stroke-width="2"/></g></g>')
+    s.append(f'<g class="{show(t)}"><image href="{D["avatar"]}" x="50" y="208" width="269" height="240" '
+             f'preserveAspectRatio="xMidYMid slice" filter="url(#redcam)"/>'
+             f'<rect x="50" y="208" width="269" height="240" fill="url(#camscan)"/></g>')
+    s.append(f'<g class="{show(t + 1.6)}"><rect class="sweep" x="50" y="208" width="269" height="2" fill="{HOT}"/>'
+             f'<g class="blink"><path d="M126 282V262H146M222 262H242V282M242 370V390H222M146 390H126V370" fill="none" stroke="{INK}" stroke-width="2"/></g></g>')
     s.append(mono(50, 466, ">> FACE LOCK: SUBJECT IDENTIFIED", RED, t + 1.7))
 
     # dossier
@@ -366,6 +358,9 @@ def build(D):
         f'font-family="Consolas,Menlo,\'DejaVu Sans Mono\',\'Courier New\',monospace">'
         f'<title>{clean(alt)}</title><style>{static}{"".join(CSS)}{reduce}</style><defs>'
         f'<pattern id="scan" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="1" fill="#000"/></pattern>'
+        f'<pattern id="camscan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="#000" opacity=".35"/></pattern>'
+        f'<filter id="redcam" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="'
+        f'.36 .72 .12 0 0  .05 .10 .02 0 0  .07 .14 .03 0 0  0 0 0 1 0"/></filter>'
         f'{"".join(CLIPS)}</defs><rect width="{W}" height="{H}" fill="{BG}"/>'
         + "".join(s) + f'<rect width="{W}" height="{H}" fill="url(#scan)" opacity=".3"/></svg>')
 

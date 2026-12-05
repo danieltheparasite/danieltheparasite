@@ -4,7 +4,7 @@
 
 <p align="center">
 <!--repos-->
-
+[evidara](https://github.com/danieltheparasite/evidara) · [a-merry-daniel-christmas](https://github.com/danieltheparasite/a-merry-daniel-christmas) · [BB84](https://github.com/danieltheparasite/BB84) · [quantum-coin-flip](https://github.com/danieltheparasite/quantum-coin-flip) · [daniel-github-showcase](https://github.com/danieltheparasite/daniel-github-showcase) · [smart-pillow-product-presentation](https://github.com/danieltheparasite/smart-pillow-product-presentation)
 <!--/repos-->
 </p>
 
