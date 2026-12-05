@@ -4,7 +4,7 @@
 
 <p align="center">
 <!--repos-->
-[evidara](https://github.com/danieltheparasite/evidara) · [a-merry-daniel-christmas](https://github.com/danieltheparasite/a-merry-daniel-christmas) · [BB84](https://github.com/danieltheparasite/BB84) · [quantum-coin-flip](https://github.com/danieltheparasite/quantum-coin-flip) · [daniel-github-showcase](https://github.com/danieltheparasite/daniel-github-showcase) · [danieltheparasite-website](https://github.com/danieltheparasite/danieltheparasite-website) · [smart-pillow-product-presentation](https://github.com/danieltheparasite/smart-pillow-product-presentation) · [photoelectric-effect](https://github.com/danieltheparasite/photoelectric-effect) · [protecting-private-daniel](https://github.com/danieltheparasite/protecting-private-daniel) · [argument-steelman-engine](https://github.com/danieltheparasite/argument-steelman-engine) · [ieee-ras-assistant](https://github.com/danieltheparasite/ieee-ras-assistant) · [voice-web-launcher](https://github.com/danieltheparasite/voice-web-launcher)
+
 <!--/repos-->
 </p>
 
